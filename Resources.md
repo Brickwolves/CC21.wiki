@@ -1,1 +1,5 @@
 Helpful coding and FTC resources:
+* [Game Manual 0](https://gm0.org/en/latest/docs/software/index.html) - a super helpful resource created by another FTC team which goes over a lot of the basics of FTC software and the FTC SDK
+* [W3Schools Java Info](https://www.w3schools.com/java/default.asp) - a page that contains an overview of almost all of java syntax and code
+* [SubZero Robotics Coding Camp](https://docs.google.com/document/d/1wUSjQgTd0cmGvK5XRpGKGBvfXG0mkuas5Fq2jf6Mlx0/edit) - recordings from another team's code camp that covers a lot of how to code Vision programs, which is something we may or may not cover during this camp
+* [FTC Game Manual 1](https://www.firstinspires.org/sites/default/files/uploads/resource_library/ftc/game-manual-part-1-traditional-events.pdf) - the comprehensive FTC rules which contains a lot of info on allowed electrical hardware, coding languages, etc.
