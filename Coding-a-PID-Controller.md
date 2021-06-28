@@ -13,6 +13,19 @@ The output of a PID function is each of these functions, multiplied by a certain
 # Coding a PID Controller:
 The easiest way to code a PID Controller is to start with the P component, add the I component, and finally the D component. When you break it down like this, each element is actually fairly simple. When coding this, we're going to allow the error (the difference between the dependent and independent variable) to be an input to the class, calculated outside of the PID class, rather than something calculated inside the class, as this makes it clearer what the target is where the PID code is being used (`PID.update(targetAngle - currentAngle);` being clearer than `PID.setpoint(targetAngle)` somewhere else in the code and `PID.update(currentAngle)` in the main call to the PID class). This also makes this one PID class more flexible for different coding situations.
 
+## PID Pseudocode
+To summarize what this program is doing and as an introduction to coding it, here's an list of what all the code does (basically pseudocode):
+1. Initialize weights
+2. Initialize integral
+3. Initializes previous error and time for finding the derivative
+4. Has a constructor method to create a PID object and setting the weights
+5. Has an update method that:
+* Adds the error to the integral/sum
+* Calculates the rate of change by finding the difference in time and error, then the difference in error divided by the difference in time
+* Sets the previous variables to the current values for the next loop
+* Sets a P, I, and D component that is the weighted version of the error, integral/sum, and rate of change/derivative
+* Returns the sum of all the components
+
 ## Coding the P component:
 The P component is the simplest element of the PID controller. All it is doing is generating a correction in the opposite direction of the error, in a magnitude _proportional_ to the error. We start with a class that contains:
 * a `double` variable that is our `proportionalWeight` (how much influence the proportional component will have on the final correction) 
@@ -299,15 +312,3 @@ public class DemoPID {
 
 }
 ```
-## PID Pseudocode
-To summarize what this program is doing, here's an list of what all the code does (basically pseudocode):
-1. Initialize weights
-2. Initialize integral
-3. Initializes previous error and time for finding the derivative
-4. Has a constructor method to create a PID object and setting the weights
-5. Has an update method that:
-* Adds the error to the integral/sum
-* Calculates the rate of change by finding the difference in time and error, then the difference in error divided by the difference in time
-* Sets the previous variables to the current values for the next loop
-* Sets a P, I, and D component that is the weighted version of the error, integral/sum, and rate of change/derivative
-* Returns the sum of all the components
