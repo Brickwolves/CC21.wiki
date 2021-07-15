@@ -314,3 +314,18 @@ public class DemoPID {
 
 }
 ```
+
+# Adding PID to a Tele-Op and Tuning
+We still need to do a few more things to actually get PID working. First, we'll go into our Tele-Op and declare a PID variable where we've declared the rest of our variables:
+
+```Java
+@TeleOp(name="LAB 1: TeleOp", group="Iterative Opmode")
+public class IterativeTeleOp extends OpMode {
+
+    // Declare OpMode members.
+    private ElapsedTime runtime = new ElapsedTime();
+    private DcMotor demoMotor;
+    private PID pid;
+```
+
+Then, in `init`, we'll actually instantiate
