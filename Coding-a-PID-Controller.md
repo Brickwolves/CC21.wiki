@@ -213,6 +213,7 @@ We also need to add the `derivativeWeight` to our constructor:
     public DemoPID(double proportional, double integral, double derivative) {
         this.proportionalWeight = proportional;
         this.integralWeight = integral;
+        this.derivativeWeight = derivative;
     }
 ```
 Now to add the derivative to our `update` method. First, we need to calculate the rate of change, which we'll be doing in 3 steps:
@@ -287,6 +288,7 @@ public class DemoPID {
     public DemoPID(double proportional, double integral, double derivative) {
         this.proportionalWeight = proportional;
         this.integralWeight = integral;
+        this.derivativeWeight = derivative;
     }
 
     //updates error and returns the correction
