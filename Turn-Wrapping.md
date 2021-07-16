@@ -7,6 +7,7 @@ Before jumping into the exact math, it's important to introduce the concept of _
 
 ### Creating the Turn Wrapping function/algorithm
 Before we can code the Turn Wrapping function, we need to figure out the math we'll actually be using. Our PID program will need the angle to turn to in the -infinity to infinity range, and the function we'll be writing will take in the target from 0-360. So, we'll need to find the closest coterminal angle of our target to our current angle. To do this, we'll find the nearest coterminal angle above our current angle, then below our current angle, although the function will actually find the _difference_, or _delta_, from the current angle to those coterminal angles because of the way the math we're using works. TODO: MATH EXPLANATION
+You can see this math animated [here](https://www.desmos.com/calculator/8iusaupmje).
 
 # Coding Turn Wrapping
 Now that we have our two math functions, let's implement the `closestAngle` method that's in `mathUtils`. We'll get rid of it's current placeholder method, and set a `firstTargetDelta` and `secondTargetDelta` method that is set to the first and second math equation we use:
