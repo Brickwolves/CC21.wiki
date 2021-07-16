@@ -465,8 +465,8 @@ An important thing to note is that most systems do not need both I and D control
 Congrats, you have a fully tuned PID system! Finally, we want to hardcode each of these weights, since as we said earlier, we want to make sure we can use the PID class for different things as well. Write down the current PID weights you're using, and enter them into your constructor in `init`. Now, we can go to where we call update, and just remove the `, true` from our call to that method. We've made a fully functioning rotation controller!
 
 ## Additional info:
-* gm0.org/en/latest/docs/software/control-loops.html
+* [Game Manual 0 Page on PID]( gm0.org/en/latest/docs/software/control-loops.html)
 
-* en.wikipedia.org/wiki/PID_controller#:~:text=A%20proportional%E2%80%93integral%E2%80%93derivative%20controller,continuously%20calculates%20an%20error%20value
+* [PID - Wikipedia](en.wikipedia.org/wiki/PID_controller#:~:text=A%20proportional%E2%80%93integral%E2%80%93derivative%20controller,continuously%20calculates%20an%20error%20value)
 
-* www.ni.com/en-us/innovations/white-papers/06/pid-theory-explained.html
+* [Ni White Paper on PID Theory](www.ni.com/en-us/innovations/white-papers/06/pid-theory-explained.html)
