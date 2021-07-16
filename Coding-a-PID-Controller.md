@@ -316,8 +316,68 @@ public class DemoPID {
 ```
 
 # Adding PID to a Tele-Op and Tuning
-We still need to do a few more things to actually get PID working. First, we'll go into our Tele-Op and declare a PID variable where we've declared the rest of our variables:
+Our PID class will work as is, but if we want to tune the weights, we'll need to redownload our code each time. To solve this, we'll use something called FTCDashboard. FTC Dashboard allows us to change the value of variables while a program is running from our computer, by hosting a website directly from the robot controller (it's pretty cool). To do this, we'll make another class within our "Utilities" folder, called PIDWeights, then add the annotation `@Config`, which will tell FTCDashboard that these are variables we want to be able to change. After this, we'll make `public static double` variables for our `proportionalWeight`, `integralWeight`, and `derivativeWeight`, and instantiate those variables at `0`:
+```Java
+package org.firstinspires.ftc.teamcode.Utilities;
 
+import com.acmerobotics.dashboard.config.Config;
+
+@Config
+public class PIDWeights {
+    public static double proportionalWeight = 0;
+    public static double integralWeight = 0;
+    public static double derivativeWeight = 0;
+}
+```
+Now that we have a class that contains some weights we can use for debugging, we'll go back into our PID class. Here, we'll be creating a new tuning version of the `update` method, by overloading the `update` method. This update method won't just take a `double error` input, but also a `boolean isTuning` variable. Copy the update method, then add this new parameter:
+```Java
+    //updates error and returns the correction, using weights from Dashboard for tuning.
+    public double update(double error, boolean isTuning){
+
+        integralSum += error; //adds the current error to the sum of errors, or the integral
+
+        double deltaTime = (System.currentTimeMillis() - previousTime) / 1000; //finds the difference, or delta, in time between updates, in seconds
+        double deltaError = error - previousError; //finds the difference, or delta, in time between updates
+        double rateOfChange = deltaError/deltaTime;
+
+        previousError = error; //sets previousError for next loop
+        previousTime = System.currentTimeMillis(); //sets previousTime for next loop
+
+        double pComponent = error * proportionalWeight; //sets the pComponent by multiplying the error by the proportionalWeight
+        double iComponent = integralSum * integralWeight; //sets the iComponent by multipling the integral by the integralWeight
+        double dComponent = rateOfChange * derivativeWeight; //sets the dComponent by multiplying the rate of change by the derivativeWeight
+
+        //returns the correction
+        return pComponent + iComponent + dComponent;
+
+    }
+```
+Now, let's use the variables from our PIDWeights class instead of the weights unique to this PID object in our class:
+```Java
+//updates error and returns the correction, using weights from Dashboard for tuning.
+    public double update(double error, boolean isTuning){
+
+        integralSum += error; //adds the current error to the sum of errors, or the integral
+
+        double deltaTime = (System.currentTimeMillis() - previousTime) / 1000; //finds the difference, or delta, in time between updates, in seconds
+        double deltaError = error - previousError; //finds the difference, or delta, in time between updates
+        double rateOfChange = deltaError/deltaTime;
+
+        previousError = error; //sets previousError for next loop
+        previousTime = System.currentTimeMillis(); //sets previousTime for next loop
+
+        double pComponent = error * PIDWeights.proportionalWeight; //sets the pComponent by multiplying the error by the proportionalWeight
+        double iComponent = integralSum * PIDWeights.integralWeight; //sets the iComponent by multipling the integral by the integralWeight
+        double dComponent = rateOfChange * PIDWeights.derivativeWeight; //sets the dComponent by multiplying the rate of change by the derivativeWeight
+
+        //returns the correction
+        return pComponent + iComponent + dComponent;
+
+    }
+```
+Now, if we add a boolean `true` (or `false` but for clarity we'll always set it to true), Java will recognize that there is an additional input and it should use our tuning method. This is useful, because now we can put it in our Tele-Op and tune variables before we hard-code them into our PID constructor. (And we will want to hardcode them, since right now every instance of PID that uses the tuning version of `update` will reference the same weights rather than the weights we give it in the constructor, and we may want to use multiple different instances of PID for multiple things, like one rotational controller, one PID that controls the RPM of our motors, one for an attachment, etc.
+
+We still need to do a few more things to actually get PID working and in our Tele-Op. First, we'll go into our Tele-Op and declare a PID variable where we've declared the rest of our variables. We'll also need to declare a setPoint variable at 0, since we'll be using this PID to control our rotation:
 ```Java
 @TeleOp(name="LAB 1: TeleOp", group="Iterative Opmode")
 public class IterativeTeleOp extends OpMode {
@@ -326,6 +386,87 @@ public class IterativeTeleOp extends OpMode {
     private ElapsedTime runtime = new ElapsedTime();
     private DcMotor demoMotor;
     private PID pid;
+    private double setPoint = 0;
 ```
+Then, in `init`, we'll actually instantiate our `pid` object by calling the constructor of our PID function, for now just using 0, 0, and 0 for our weights (we'll add some later).
+```Java
+    public void init() {
+        setOpMode(this);
+        pid = new PID(0, 0, 0);
+```
+Finally, in our `loop`, we'll actually call the update method, for now using our tuning version. Our error will be our `IMU.getAngle()` (the current angle of the robot) minus our `setPoint`, the angle we want the robot to be at. We'll also set a double `correction` variable to the output of our `update` call to later use for setting our rotation:
+```Java
+    private double correction = pid.update(IMU.getAngle() - setPoint, true);
+```
+Now, we need to do some logic to figure out whether or not we should be using this correction. If we're turning manually and we simply add this correction to the gamepad input, the PID will try and fight the gamepad to keep the robot pointed the same direction. So, we'll create a `private double rotation` variable that will be our input to the `setDrivePower` method. Then, we'll check if the thumbstick is being pressed, and if it is, we'll use the thumbstick input, and if not, we'll use the PID input:
+```Java
+    private double rotation;
+    if(!(controller.leftStick().x == 0)){
+        rotation = controller.leftStick().x;
+    }else{
+        rotation = correction;
+    }
+```
+However, there's still a bit of a problem. Once we finish turning manually, the PID will try and just turn back to the same point we were at before. To solve this, we'll add a `private boolean wasTurning`variable up before init with the rest of our variable declarations:
+```Java
+@TeleOp(name="LAB 1: TeleOp", group="Iterative Opmode")
+public class IterativeTeleOp extends OpMode {
 
-Then, in `init`, we'll actually instantiate
+    // Declare OpMode members.
+    private ElapsedTime runtime = new ElapsedTime();
+    private DcMotor demoMotor;
+    private PID pid;
+    private double setPoint = 0;
+    private boolean wasTurning;
+```
+Then, we'll add to our `else` statement another `if` statement that checks if the robot was turning on the last cycle (and, because we're in `else` thus isn't now, and has just stopped turning), and in that if we'll set the `setPoint` to our current angle and resets the `wasTurning` variable to `false;`. We'll also make the `if` statement set `wasTurning` to true:
+```Java
+    private double rotation;
+    if(!(controller.leftStick().x == 0)){
+        rotation = controller.leftStick().x;
+        wasTurning = true;
+    }else{
+        if(wasTurning){
+            setPoint = IMU.getAngle();
+            wasTurning = false;
+        }
+        rotation = correction;
+    }
+```
+We also want a way to make our robot turn 90 degrees to the side, for tuning, and for driving purposes. Later, we'll make the robot able to turn to exactly 90 degrees (or 180, or whatever) relative to it's starting position, but we'll need some more code for that. For now, we'll make a method that adds 90 to the setpoint whenever a button is pressed. We'll put this above our update call.
+```Java
+    if(controller.circle.isPressed()){
+        setPoint += 90;
+    }
+```
+Now our robot will correct it's direction when it's not turning! Now we'll tune the robot's constants using FTCDashboard.
+## Tuning
+Once you download your code, you can go to `192.168.43.1:8080/dash` to access FTCDashboard. On the side, where it says Configuration, you should see a box, where you can enter your weights for PID. You can make your PID turn 90 degrees by starting your Tele-Op and pressing the circle button, but you'll see that right now it doesn't do that. Slowly increase your proportionalWeight starting at .01 until it turns. Congrats, you have a working turning function! Now, tune the rest of your weights, using this guide from Gm0:
+
+The most important thing to know while tuning a PID loop is how each of the terms affects the output. This can allow you to see which gains need to be adjusted.
+
+For example, if the target is not reached but instead the setpoint begins to oscillate around the target, it means there is not enough D gain. If the target is eventually reached, albeit very slowly, that means there is not enough P gain or the D gain is too high.
+
+In brief, the P variable drives the error towards zero, the I variable corrects for steady state error, and the D variable dampens the effects of the P variable, more so as error approaches zero, which prevents overshoot.
+
+The most common method for tuning a PID controller is as follows:
+
+1. Set the I and D gains to zero
+
+1. Increase the P gain until there are oscillations around the target
+
+1. Increase the D gain until no overshoot occurs
+
+1. If there is steady state error, increase the I gain until it is corrected
+
+An important thing to note is that most systems do not need both I and D control. Generally, systems without a lot of friction do not need an I term, but will need more D control. Systems with a lot of friction, on the other hand, generally do not need D control because the friction facilitates deceleration but need I control because the friction prevents the system from reaching the target otherwise.
+
+### Hardcoding your Weights
+Congrats, you have a fully tuned PID system! Finally, we want to hardcode each of these weights, since as we said earlier, we want to make sure we can use the PID class for different things as well. Write down the current PID weights you're using, and enter them into your constructor in `init`. Now, we can go to where we call update, and just remove the `, true` from our call to that method. We've made a fully functioning rotation controller!
+
+## Additional info:
+* gm0.org/en/latest/docs/software/control-loops.html
+
+* en.wikipedia.org/wiki/PID_controller#:~:text=A%20proportional%E2%80%93integral%E2%80%93derivative%20controller,continuously%20calculates%20an%20error%20value
+
+* www.ni.com/en-us/innovations/white-papers/06/pid-theory-explained.html
