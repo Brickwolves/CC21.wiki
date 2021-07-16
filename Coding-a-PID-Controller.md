@@ -435,7 +435,7 @@ Then, we'll add to our `else` statement another `if` statement that checks if th
 ```
 We also want a way to make our robot turn 90 degrees to the side, for tuning, and for driving purposes. Later, we'll make the robot able to turn to exactly 90 degrees (or 180, or whatever) relative to it's starting position, but we'll need some more code for that. For now, we'll make a method that adds 90 to the setpoint whenever a button is pressed. We'll put this above our update call.
 ```Java
-    if(controller.circle.isPressed()){
+    if(controller.circle.isTapped()){
         setPoint += 90;
     }
 ```
