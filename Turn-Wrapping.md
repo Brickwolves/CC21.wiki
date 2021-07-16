@@ -19,7 +19,7 @@ Now that we have our two math functions, let's implement the `closestAngle` meth
 You may, however, notice that this will give us some errors. The reason is java's `floorMod` method only will take integers for reason that ~~I still don't understand despite teaching this class~~ have to do with very complicated math concepts that would take a while to explain despite me completely understanding them. To fix this, we'll just have to make them integers by rounding off the decimal points, since we don't need any more than a degree of precision for turning. Thus, we'll use java's `Math.round` function to round off the decimal points:
 ```Java
     public static double closestAngle(double targetAngle, double currentAngle) {
-        double simpleTargetDelta = floorMod(Math.round((360 - targetAngle) + currentAngle), 360) / 1e6;
+        double simpleTargetDelta = floorMod(Math.round((360 - targetAngle) + currentAngle), 360);
         double alternateTargetDelta = -1 * (360 - simpleTargetDelta);
     }
 ```
@@ -58,11 +58,38 @@ Our expression if false this:
 ```Java
 currentAngle - alternateTargetDelta
 ```
-And so our final method will look like this:
+And so our final method will look like this, by returning a ternary operator:
 ```Java
-public static double closestAngle(double targetAngle, double currentAngle) {
-        double simpleTargetDelta = floorMod(Math.round((360 - targetAngle) + currentAngle), 360) / 1e6;
+    //finds the closest coterminal angle of targetAngle to currentAngle
+    public static double closestAngle(double targetAngle, double currentAngle) {
+        double simpleTargetDelta = floorMod(Math.round((360 - targetAngle) + currentAngle), 360);
         double alternateTargetDelta = -1 * (360 - simpleTargetDelta);
         return StrictMath.abs(simpleTargetDelta) <= StrictMath.abs(alternateTargetDelta) ? currentAngle - simpleTargetDelta : currentAngle - alternateTargetDelta;
     }
 ```
+Congratulations! We now have a `closestAngle` method. If we pass in `0` as our `targetAngle` and `700` as our `currentAngle`, it's result will be `720`. It works! Now, let's get to implementing it. Right now, we'll add the functionality of turning to cardinal directions (0, 90, 180, and 270) by pressing buttons on the controller's D-pad.
+
+# Using Turn Wrapping
+Let's go into our Tele-Op now, and add some functionality to make the robot turn to those directions. We'll be getting rid of the temporary code we wrote for PID that turns 90 degrees to the side of the robot, and make our robot actually turn to exactly 90 degrees! Once we've deleted the `if` statement that sets our `setPoint` to `+= 90`, we can add another statement to set our setpoint. This will check if the correct D-pad button has been tapped, then sets `setPoint` to the result of a call to closestAngle using the correct angle and our `IMU.getAngle()` method that returns our current angle:
+```Java
+        //sets setPoint to be the closest coterminal angle of 0
+        if(Controller1.up.isTapped()){
+            setPoint = MathUtils.closestAngle(0, IMU.getAngle());
+        }
+```
+Now, we'll fill in these statements for the rest of our controller:
+```Java
+        if(Controller1.up.isTapped()){
+            setPoint = MathUtils.closestAngle(0, IMU.getAngle());
+        }
+        if(Controller1.right.isTapped()){
+            setPoint = MathUtils.closestAngle(90, IMU.getAngle());
+        }
+        if(Controller1.down.isTapped()){
+            setPoint = MathUtils.closestAngle(180, IMU.getAngle());
+        }
+        if(Controller1.left.isTapped()){
+            setPoint = MathUtils.closestAngle(90, IMU.getAngle());
+        }
+```
+Now, when we press D-pad buttons, our robot should automatically turn to the correct angle, without turning around multiple times.
