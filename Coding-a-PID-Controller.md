@@ -400,7 +400,7 @@ Finally, in our `loop`, we'll actually call the update method, for now using our
 ```
 Now, we need to do some logic to figure out whether or not we should be using this correction. If we're turning manually and we simply add this correction to the gamepad input, the PID will try and fight the gamepad to keep the robot pointed the same direction. So, we'll create a `private double rotation` variable that will be our input to the `setDrivePower` method. Then, we'll check if the thumbstick is being pressed, and if it is, we'll use the thumbstick input, and if not, we'll use the PID input:
 ```Java
-    private double rotation;
+    double rotation;
     if(!(controller.leftStick().x == 0)){
         rotation = controller.leftStick().x;
     }else{
@@ -421,7 +421,7 @@ public class IterativeTeleOp extends OpMode {
 ```
 Then, we'll add to our `else` statement another `if` statement that checks if the robot was turning on the last cycle (and, because we're in `else` thus isn't now, and has just stopped turning), and in that if we'll set the `setPoint` to our current angle and resets the `wasTurning` variable to `false;`. We'll also make the `if` statement set `wasTurning` to true:
 ```Java
-    private double rotation;
+    double rotation;
     if(!(controller.leftStick().x == 0)){
         rotation = controller.leftStick().x;
         wasTurning = true;
