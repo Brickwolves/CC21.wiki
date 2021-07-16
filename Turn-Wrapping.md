@@ -16,4 +16,53 @@ Now that we have our two math functions, let's implement the `closestAngle` meth
         double alternateTargetDelta = -1 * (360 - simpleTargetDelta);
     }
 ```
-You may, however, notice that this will give us some errors. The reason is java's `floorMod` method only will take integers for reason that ~~I still don't understand despite teaching this class~~ have to do with very complicated math concepts that would take a while to explain despite me completely understanding them.
+You may, however, notice that this will give us some errors. The reason is java's `floorMod` method only will take integers for reason that ~~I still don't understand despite teaching this class~~ have to do with very complicated math concepts that would take a while to explain despite me completely understanding them. To fix this, we'll just have to make them integers by rounding off the decimal points, since we don't need any more than a degree of precision for turning. Thus, we'll use java's `Math.round` function to round off the decimal points:
+```Java
+    public static double closestAngle(double targetAngle, double currentAngle) {
+        double simpleTargetDelta = floorMod(Math.round((360 - targetAngle) + currentAngle), 360) / 1e6;
+        double alternateTargetDelta = -1 * (360 - simpleTargetDelta);
+    }
+```
+Now, we need to figure out which has a smaller absolute value, then return what our new PID `setPoint` will be, by subtracting the result from our currentAngle. To do this, we're going to use a "condensed" version of an if statement, called a _ternary operator_. A ternary operator works like this:
+```Java
+variable = (condition) ? expressionTrue :  expressionFalse;
+```
+As an example (taken from W3Schools), here's what something would look like using an `if` statement:
+```Java
+int time = 20;
+if (time < 18) {
+  System.out.println("Good day.");
+} else {
+  System.out.println("Good evening.");
+}
+```
+Whereas using the ternary operator would look like:
+```Java
+int time = 20;
+String result = (time < 18) ? "Good day." : "Good evening.";
+System.out.println(result);
+```
+So let's construct our return statement. Let's look at that ternary example again:
+```Java
+variable = (condition) ? expressionTrue :  expressionFalse;
+```
+In this case, our condition will look like this:
+```Java
+StrictMath.abs(simpleTargetDelta) <= StrictMath.abs(alternateTargetDelta)
+```
+Our expression if true this:
+```Java
+currentAngle - simpleTargetDelta
+```
+Our expression if false this:
+```Java
+currentAngle - alternateTargetDelta
+```
+And so our final method will look like this:
+```Java
+public static double closestAngle(double targetAngle, double currentAngle) {
+        double simpleTargetDelta = floorMod(Math.round((360 - targetAngle) + currentAngle), 360) / 1e6;
+        double alternateTargetDelta = -1 * (360 - simpleTargetDelta);
+        return StrictMath.abs(simpleTargetDelta) <= StrictMath.abs(alternateTargetDelta) ? currentAngle - simpleTargetDelta : currentAngle - alternateTargetDelta;
+    }
+```
