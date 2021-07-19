@@ -217,7 +217,7 @@ We also need to add the `derivativeWeight` to our constructor:
     }
 ```
 Now to add the derivative to our `update` method. First, we need to calculate the rate of change, which we'll be doing in 3 steps:
-1. Calculating the `deltaTime` by checking the current system time using `System.currentTimeMillis()` and then subtracting the previousTime variable, then finally dividing that all by 1000 since we want deltaTime to be in milliseconds and not seconds, and so that we can use a `double` rather than a `long`
+1. Calculating the `deltaTime` by checking the current system time using `System.currentTimeMillis()` and then subtracting the previousTime variable, then finally dividing that all by 1000 since we want deltaTime to be in seconds and not milliseconds, and so that we can use a `double` rather than a `long`
 2. Calculating `deltaError` by subtracting our `previousError` from our current `error`
 3. Calculating the rate of change by diving `deltaError` by `deltaTime`
 
