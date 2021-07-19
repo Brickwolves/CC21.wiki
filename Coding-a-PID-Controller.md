@@ -120,7 +120,7 @@ And now that we've added the variables we need, we need to add them to our const
         this.integralWeight = integral;
     }
 ```
-Alright, now we can move on to the fun part. Right now, we just have this in our update class:
+Alright, now we can move on to the fun part. Right now, we just have this in our update method:
 ```Java
     //updates error and returns the correction
     public double update(double error){
@@ -138,7 +138,7 @@ We need to add a few things to this class:
 2. A statement calculating an `iComponent` that will be our `integralSum * integralWeight`, since the iComponent is the weighted integral
 3. Add the `iComponent` to the `pComponent` before the return statement, so the integral will be part of our final returned correction
 
-Our final update class will look like this:
+Our final update method will look like this:
 ```Java
     //updates error and returns the correction
     public double update(double error){
